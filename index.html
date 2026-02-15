@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu - Velvet Ember Café</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background-color: #111;
+  color: white;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+}
+
+/* Cart Summary Panel */
+.cart-summary {
+  max-width: 600px;
+  margin: auto;
+  background: #1c1c1c;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  font-size: 18px;
+  text-align: center;
+}
+
+.menu-container {
+  max-width: 600px;
+  margin: auto;
+}
+
+.menu-item {
+  background: #1c1c1c;
+  padding: 15px;
+  margin: 10px 0;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.menu-item span {
+  flex: 1;
+}
+
+input[type="number"] {
+  width: 60px;
+}
+
+.form-section {
+  margin-top: 20px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 6px;
+  border: none;
+}
+
+button {
+  margin-top: 20px;
+  padding: 15px;
+  width: 100%;
+  border: none;
+  border-radius: 8px;
+  background: #25D366;
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* Popup */
+.popup {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.8);
+  justify-content: center;
+  align-items: center;
+}
+
+.popup-content {
+  background: #1c1c1c;
+  padding: 30px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+/* Loading Spinner */
+.loader {
+  border: 5px solid #333;
+  border-top: 5px solid #25D366;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  margin: 15px auto;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+</style>
+</head>
+
+<body>
+
+<h1>Our Menu</h1>
+
+<!-- Cart Summary -->
+<div class="cart-summary">
+  Cart Total: ₹<span id="cartTotal">0</span>
+</div>
+
+<div class="menu-container">
+
+<div class="menu-item">
+<span>Cold Coffee - ₹120</span>
+<input type="number" min="0" value="0" data-name="Cold Coffee" data-price="120" onchange="updateCart()">
+</div>
+
+<div class="menu-item">
+<span>Pasta - ₹180</span>
+<input type="number" min="0" value="0" data-name="Pasta" data-price="180" onchange="updateCart()">
+</div>
+
+<div class="menu-item">
+<span>Burger - ₹150</span>
+<input type="number" min="0" value="0" data-name="Burger" data-price="150" onchange="updateCart()">
+</div>
+
+<div class="menu-item">
+<span>Pizza - ₹250</span>
+<input type="number" min="0" value="0" data-name="Pizza" data-price="250" onchange="updateCart()">
+</div>
+
+<div class="menu-item">
+<span>Choco Lava Cake - ₹140</span>
+<input type="number" min="0" value="0" data-name="Choco Lava Cake" data-price="140" onchange="updateCart()">
+</div>
+
+<div class="menu-item">
+<span>Fries - ₹100</span>
+<input type="number" min="0" value="0" data-name="Fries" data-price="100" onchange="updateCart()">
+</div>
+
+<div class="menu-item">
+<span>Coca-Cola - ₹60</span>
+<input type="number" min="0" value="0" data-name="Coca-Cola" data-price="60" onchange="updateCart()">
+</div>
+
+<div class="form-section">
+<input type="text" id="customerName" placeholder="Your Name" required>
+<textarea id="customerAddress" placeholder="Your Address" required></textarea>
+</div>
+
+<button onclick="sendOrder()">Order on WhatsApp</button>
+
+</div>
+
+<!-- Popup -->
+<div class="popup" id="orderPopup">
+  <div class="popup-content">
+    <h2>Processing Your Order...</h2>
+    <div class="loader"></div>
+    <p>Please wait. Redirecting to WhatsApp...</p>
+  </div>
+</div>
+
+<script>
+
+function updateCart() {
+  let inputs = document.querySelectorAll('input[type="number"]');
+  let total = 0;
+
+  inputs.forEach(input => {
+    let qty = parseInt(input.value) || 0;
+    let price = parseInt(input.dataset.price);
+    total += qty * price;
+  });
+
+  document.getElementById("cartTotal").innerText = total;
+}
+
+function sendOrder() {
+  let inputs = document.querySelectorAll('input[type="number"]');
+  let message = "Hello Velvet Ember Café,\n\nI would like to order:\n";
+  let total = 0;
+  let hasOrder = false;
+
+  inputs.forEach(input => {
+    let qty = parseInt(input.value);
+    if (qty > 0) {
+      hasOrder = true;
+      let name = input.dataset.name;
+      let price = parseInt(input.dataset.price);
+      total += qty * price;
+      message += "• " + name + " x " + qty + "\n";
+    }
+  });
+
+  if (!hasOrder) {
+    alert("Please select at least one item.");
+    return;
+  }
+
+  let name = document.getElementById("customerName").value;
+  let address = document.getElementById("customerAddress").value;
+
+  if (name === "" || address === "") {
+    alert("Please enter your name and address.");
+    return;
+  }
+
+  message += "\nTotal: ₹" + total + "\n\n";
+  message += "Name: " + name + "\n";
+  message += "Address: " + address;
+
+  let whatsappURL = "https://wa.me/919891012139?text=" + encodeURIComponent(message);
+
+  document.getElementById("orderPopup").style.display = "flex";
+
+  setTimeout(function() {
+    window.open(whatsappURL, "_blank");
+    document.getElementById("orderPopup").style.display = "none";
+  }, 2000);
+}
+
+</script>
+
+</body>
+</html>
